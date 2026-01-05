@@ -1,0 +1,7 @@
+{
+  "name": "English Mouataz",
+  "description": "An interactive translator and learning tool for Moroccan Darija, featuring text translation and native-sounding pronunciation.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}
