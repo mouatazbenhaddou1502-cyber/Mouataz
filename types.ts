@@ -1,7 +1,8 @@
 
 export enum Language {
   Darija = 'Moroccan Darija',
-  English = 'English'
+  English = 'English',
+  French = 'French'
 }
 
 export enum AppMode {
@@ -11,11 +12,19 @@ export enum AppMode {
   Idioms = 'idioms',
   IELTS_Task1 = 'ielts_task_1',
   IELTS_Task2 = 'ielts_task_2',
-  GrammarGuide = 'grammar_guide',
+  IELTS_Guide = 'ielts_guide',
   IELTS_Reading = 'ielts_reading',
   WordExplorer = 'word_explorer',
   PhrasalVerbs = 'phrasal_verbs',
-  Practice = 'practice'
+  IELTS_Vocabulary = 'ielts_vocabulary',
+  Reading_Studio = 'reading_studio',
+  Practice = 'practice',
+  ImageDesc = 'image_description',
+  FormalVocab = 'formal_vocab',
+  Slang = 'slang',
+  TopicPractice = 'topic_practice',
+  Chat = 'chat',
+  Expressions = 'expressions'
 }
 
 export enum Complexity {
@@ -57,9 +66,12 @@ export interface EditorResponse {
 // 4. Idioms Response
 export interface IdiomResponse {
   meaningEnglish: string;
-  meaningDarija: string;
-  equivalent: string; // The translation/equivalent in Darija
+  meaningDarijaArabic: string;
+  meaningDarijaLatin: string;
+  equivalentArabic: string; // The translation/equivalent in Darija (Arabic script)
+  equivalentLatin: string; // The translation/equivalent in Darija (Latin script)
   example: string; // The example usage in English
+  exampleDarijaArabic?: string; // Example translation in Moroccan Darija (Arabic script)
 }
 
 // 5. IELTS Response
@@ -83,25 +95,31 @@ export interface WordDetailItem {
   word: string;
   level: string; // CEFR
   meaningEnglish: string;
-  meaningDarija: string;
+  meaningDarijaArabic: string;
+  meaningDarijaLatin: string;
   example: string;
+  exampleDarijaArabic?: string;
 }
 
 export interface PhrasalVerbDetail {
   verb: string;
   level: string; // CEFR
   meaningEnglish: string;
-  meaningDarija: string;
+  meaningDarijaArabic: string;
+  meaningDarijaLatin: string;
   example: string;
+  exampleDarijaArabic?: string;
 }
 
 export interface WordDetailsResponse {
   mainWord: {
     word: string;
-    translation: string; // Arabic/Darija translation
+    translationArabic: string; // Arabic/Darija translation
+    translationLatin: string; // Latin/Darija translation
     cefr: string; // A1, A2, B1, B2, C1, C2
     definition: string;
     example: string;
+    exampleDarijaArabic?: string;
   };
   basicSynonyms: WordDetailItem[];
   advancedSynonyms: WordDetailItem[];
@@ -114,28 +132,34 @@ export interface PhrasalVerbLookupResponse {
   base: string; // The verb being analyzed (e.g. "Take")
   list: {
     verb: string; // e.g. "Take off"
-    translation: string; // Darija translation
+    translationArabic: string; // Darija translation (Arabic script)
+    translationLatin: string; // Darija translation (Latin script)
     meaning: string;
     example: string;
+    exampleDarijaArabic?: string;
     cefr: string;
   }[];
 }
 
-// 8. Grammar Lesson Response
-export interface GrammarLessonResponse {
+// 8. IELTS Guide Response (Replaces Grammar Lesson)
+export interface IELTSGuideItem {
+  term: string;
+  definition: string;
+  example: string;
+  exampleDarijaArabic?: string;
+  translationArabic: string; // Moroccan Darija (Arabic script)
+  translationLatin: string; // Moroccan Darija (Latin script)
+}
+
+export interface IELTSGuideCategory {
   title: string;
-  level: string;
+  items: IELTSGuideItem[];
+}
+
+export interface IELTSGuideResponse {
+  taskType: string;
   introduction: string;
-  rules: {
-    rule: string;
-    example: string;
-  }[];
-  commonMistakes: {
-    mistake: string;
-    correction: string;
-    explanation: string;
-  }[];
-  practiceTip: string;
+  categories: IELTSGuideCategory[];
 }
 
 // 9. Quiz Question
@@ -146,8 +170,17 @@ export interface QuizQuestion {
   explanation: string;
 }
 
+export interface QuizVocabularyItem {
+  term: string;
+  definition: string;
+  example: string;
+  translationArabic: string; // Moroccan Darija (Arabic script)
+  translationLatin: string; // Moroccan Darija (Latin script / Arabizi)
+}
+
 export interface QuizResponse {
   questions: QuizQuestion[];
+  vocabularyList?: QuizVocabularyItem[];
 }
 
 // 10. IELTS Reading Test Response
@@ -173,7 +206,165 @@ export interface IELTSReadingTestResponse {
   sections: IELTSSection[];
 }
 
+// 11. Study List Item (New Feature)
+export interface StudyListItem {
+  term: string;
+  definition: string;
+  example: string;
+  exampleDarijaArabic?: string;
+  translationArabic: string; // Moroccan Darija (Arabic script)
+  translationLatin: string; // Moroccan Darija (Latin script / Arabizi)
+  level: string; // CEFR Level (e.g., A1, B2)
+}
+
+// 12. Image Quiz Item (Updated)
+export interface ImageQuizItem {
+  word: string;          // The correct answer (e.g., "Running", "Apple", "Crowded")
+  options: string[];     // 4 options
+  correctAnswer: string; 
+  imagePrompt: string;   // Description for the AI image generator
+}
+
+// 13. IELTS Vocabulary Response
+export interface IELTSVocabItem {
+  word: string;
+  type: string; // e.g., "Verb", "Idiom", "Collocation"
+  definition: string;
+  translationArabic: string; // Darija (Arabic script)
+  translationLatin: string; // Darija (Latin script)
+  example: string; // Band 9 example sentence
+  exampleDarijaArabic?: string;
+  bandNote: string; // Explanation of why this is high-band
+}
+
+export interface IELTSVocabResponse {
+  topic: string;
+  module: 'Speaking' | 'Writing';
+  items: IELTSVocabItem[];
+}
+
+// 14. Reading Studio Response
+export interface ReadingVocabularyItem {
+  word: string;
+  definition: string;
+  translationArabic: string; // Moroccan Darija (Arabic script)
+  translationLatin: string; // Moroccan Darija (Latin script / Arabizi)
+  context: string; // Usage example
+  exampleDarijaArabic?: string;
+}
+
+export interface ReadingStudioResponse {
+  title: string;
+  content: string; // Formatted text
+  type: string;
+  level: string;
+  vocabulary: ReadingVocabularyItem[];
+}
+
+// 15. Image Description Response
+export interface ImageDescriptionResponse {
+  feedback: {
+    corrections: string[];
+    score: string; // e.g. "6.5/10"
+    comment: string;
+  };
+  b2: {
+    description: string;
+    keywords: string[];
+  };
+  c1: {
+    description: string;
+    keywords: string[];
+  };
+  vocabulary: {
+    word: string;
+    level: string;
+    definition: string;
+    translationArabic: string; // Specifically Darija (Arabic script)
+    translationLatin: string; // Specifically Darija (Latin script)
+    example?: string;
+    exampleDarijaArabic?: string;
+  }[];
+}
+
+// 16. Formal Vocabulary Response
+export interface FormalAlternative {
+  word: string;
+  definition: string;
+  context: string; // e.g., "Business", "Academic", "Legal"
+  example: string;
+  exampleDarijaArabic?: string;
+  translationArabic: string; // Darija (Arabic script)
+  translationLatin: string; // Darija (Latin script)
+}
+
+export interface FormalVocabResponse {
+  input: string;
+  alternatives: FormalAlternative[];
+}
+
+// 17. Slang Response
+export interface SlangAlternative {
+  term: string;
+  meaning: string;
+  region: string; // e.g., "US", "UK", "Gen Z"
+  example: string;
+  exampleDarijaArabic?: string;
+  translationArabic: string; // Darija (Arabic script)
+  translationLatin: string; // Darija (Latin script)
+}
+
+export interface SlangResponse {
+  input: string;
+  alternatives: SlangAlternative[];
+}
+
+export interface IELTSTask1PromptResponse {
+  description: string;
+  imageUrl: string;
+}
+
+export interface TopicPracticeResponse {
+  topic: string;
+  feedback: string;
+  score: string;
+  correctedParagraph: string;
+  advancedBand8Version: string;
+  advancedWords: {
+    word: string;
+    meaning: string;
+    translationArabic: string; // Moroccan Darija (Arabic script)
+    translationLatin: string; // Moroccan Darija (Latin script)
+    example: string;
+  }[];
+  suggestions: {
+    original: string;
+    improved: string;
+    reason: string;
+  }[];
+}
+
+export interface ChatMessage {
+  role: 'user' | 'ai';
+  content: string;
+  correction?: string; // The correction of the user's phrase
+  translation?: string; // Translation of the AI's reply
+}
+
 export interface AudioState {
   isPlaying: boolean;
   isLoading: boolean;
+}
+
+export interface ExpressionsResponse {
+  topic: string;
+  expressions: {
+    expression: string;
+    popularity: 'Popular' | 'Less Popular';
+    level: 'Intermediate' | 'Advanced';
+    meaningFrench: string;
+    translationDarijaArabic: string;
+    exampleFrench: string;
+    exampleDarijaArabic: string;
+  }[];
 }

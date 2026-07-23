@@ -5,22 +5,38 @@ interface LanguageSwitcherProps {
   sourceLang: Language;
   targetLang: Language;
   onSwap: () => void;
+  onChangeSource: (lang: Language) => void;
+  onChangeTarget: (lang: Language) => void;
 }
 
-export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({ sourceLang, targetLang, onSwap }) => {
+const getFlagSrc = (lang: Language) => {
+  if (lang === Language.Darija) return "https://flagcdn.com/w160/ma.png";
+  if (lang === Language.French) return "https://flagcdn.com/w160/fr.png";
+  return "https://flagcdn.com/w160/us.png"; // English
+};
+
+export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({ sourceLang, targetLang, onSwap, onChangeSource, onChangeTarget }) => {
+  const languages = [Language.Darija, Language.English, Language.French];
+  
   return (
     <div className="flex items-center justify-center gap-6 mb-6">
-      <div className="flex flex-col items-center gap-1 transition-transform hover:scale-105">
-        <div className="w-16 h-16 rounded-full overflow-hidden shadow-md border-2 border-white dark:border-gray-700 relative">
+      <div className="flex flex-col items-center gap-1">
+        <div className="w-16 h-16 rounded-full overflow-hidden shadow-md border-2 border-white dark:border-gray-700 relative mb-1">
           <img 
-            src={sourceLang === Language.Darija ? "https://flagcdn.com/w160/ma.png" : "https://flagcdn.com/w160/us.png"} 
+            src={getFlagSrc(sourceLang)} 
             alt={sourceLang}
             className="w-full h-full object-cover"
           />
         </div>
-        <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 mt-1 uppercase tracking-wide">
-          {sourceLang === Language.Darija ? 'Darija' : 'English'}
-        </span>
+        <select 
+          value={sourceLang}
+          onChange={(e) => onChangeSource(e.target.value as Language)}
+          className="text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wide bg-transparent border-none focus:ring-0 cursor-pointer text-center"
+        >
+          {languages.map(lang => (
+            <option key={lang} value={lang}>{lang === Language.Darija ? 'Darija' : lang}</option>
+          ))}
+        </select>
       </div>
       
       <button 
@@ -33,17 +49,23 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({ sourceLang, 
         </svg>
       </button>
 
-      <div className="flex flex-col items-center gap-1 transition-transform hover:scale-105">
-        <div className="w-16 h-16 rounded-full overflow-hidden shadow-md border-2 border-white dark:border-gray-700 relative">
+      <div className="flex flex-col items-center gap-1">
+        <div className="w-16 h-16 rounded-full overflow-hidden shadow-md border-2 border-white dark:border-gray-700 relative mb-1">
           <img 
-             src={targetLang === Language.Darija ? "https://flagcdn.com/w160/ma.png" : "https://flagcdn.com/w160/us.png"} 
+             src={getFlagSrc(targetLang)} 
              alt={targetLang}
              className="w-full h-full object-cover"
           />
         </div>
-        <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 mt-1 uppercase tracking-wide">
-          {targetLang === Language.Darija ? 'Darija' : 'English'}
-        </span>
+        <select 
+          value={targetLang}
+          onChange={(e) => onChangeTarget(e.target.value as Language)}
+          className="text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wide bg-transparent border-none focus:ring-0 cursor-pointer text-center"
+        >
+          {languages.map(lang => (
+            <option key={lang} value={lang}>{lang === Language.Darija ? 'Darija' : lang}</option>
+          ))}
+        </select>
       </div>
     </div>
   );
